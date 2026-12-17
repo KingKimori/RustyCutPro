@@ -24,6 +24,7 @@ jobs:
 
   build-windows:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - arch: x64
@@ -47,6 +48,7 @@ jobs:
 
   build-linux:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - name: x86_64
@@ -61,7 +63,7 @@ jobs:
           - name: armv7-32bit
             target: armv7-unknown-linux-gnueabihf
             appimage_arch: armhf
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
