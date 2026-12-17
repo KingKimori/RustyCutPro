@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Rusty Cut Pro
+Comment=Non-linear video editor built in Rust
+Exec=rusty-cut-pro
+Icon=com.private.RustyCutPro
+Type=Application
+Categories=AudioVideo;Video;AudioVideoEditing;
+Terminal=false

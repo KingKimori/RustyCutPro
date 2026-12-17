@@ -1,0 +1,29 @@
+app-id: com.private.RustyCutPro
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: rusty-cut-pro
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=home
+modules:
+  - name: rusty-cut-pro
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/rusty-cut-pro/cargo
+    build-commands:
+      - cargo build --release --offline
+      - install -Dm755 target/release/rusty-cut-pro /app/bin/rusty-cut-pro
+      - install -Dm644 assets/icon.png /app/share/icons/hicolor/512x512/apps/com.private.RustyCutPro.png
+      - install -Dm644 packaging/flatpak/com.private.RustyCutPro.desktop /app/share/applications/com.private.RustyCutPro.desktop
+    sources:
+      - type: dir
+        path: ../..

@@ -1,0 +1,81 @@
+name: Build Rusty Cut Pro Installers (macOS, Windows, Linux)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - run: |
+          chmod +x scripts/build_macos_app.sh scripts/build_macos_dmg.sh scripts/build_macos_pkg.sh
+          ./scripts/build_macos_dmg.sh universal
+          ./scripts/build_macos_pkg.sh universal
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RustyCutPro-macOS-Universal
+          path: installers/macos/
+
+  build-windows:
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            target: x86_64-pc-windows-msvc
+          - arch: x86
+            target: i686-pc-windows-msvc
+          - arch: arm64
+            target: aarch64-pc-windows-msvc
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: pwsh -File scripts/build_windows_exe.ps1 -TargetArch ${{ matrix.arch }}
+      - run: Copy-Item scripts/install-windows.ps1 installers/windows/install-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RustyCutPro-Windows-${{ matrix.arch }}
+          path: installers/windows/
+
+  build-linux:
+    strategy:
+      matrix:
+        include:
+          - name: x86_64
+            target: x86_64-unknown-linux-gnu
+            appimage_arch: x86_64
+          - name: x86-32bit
+            target: i686-unknown-linux-gnu
+            appimage_arch: i686
+          - name: arm64
+            target: aarch64-unknown-linux-gnu
+            appimage_arch: aarch64
+          - name: armv7-32bit
+            target: armv7-unknown-linux-gnueabihf
+            appimage_arch: armhf
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libgtk-3-dev wget file dpkg-dev
+          chmod +x scripts/build_linux_appimage.sh scripts/build_linux_deb.sh scripts/build_linux_tar_installer.sh scripts/install-linux.sh
+          ./scripts/build_linux_deb.sh ${{ matrix.target }}
+          ./scripts/build_linux_tar_installer.sh ${{ matrix.target }}
+          ./scripts/build_linux_appimage.sh ${{ matrix.target }}
+          cp scripts/install-linux.sh installers/linux/install-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RustyCutPro-Linux-${{ matrix.name }}
+          path: installers/linux/
