@@ -7,7 +7,7 @@ set -euo pipefail
 # Supports default OS drive installation OR any custom folder (external SSD/HDD).
 
 VERSION="${RCP_VERSION:-1.0.0}"
-REPO="${RCP_GITHUB_REPO:-OWNER/RustyCutPro}"
+REPO="${RCP_GITHUB_REPO:-KingKimori/RustyCutPro}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "========================================================"
