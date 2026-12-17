@@ -29,8 +29,6 @@ jobs:
         include:
           - arch: x64
             target: x86_64-pc-windows-msvc
-          - arch: x86
-            target: i686-pc-windows-msvc
           - arch: arm64
             target: aarch64-pc-windows-msvc
     runs-on: windows-latest
@@ -52,18 +50,14 @@ jobs:
       matrix:
         include:
           - name: x86_64
+            runner: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             appimage_arch: x86_64
-          - name: x86-32bit
-            target: i686-unknown-linux-gnu
-            appimage_arch: i686
           - name: arm64
+            runner: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             appimage_arch: aarch64
-          - name: armv7-32bit
-            target: armv7-unknown-linux-gnueabihf
-            appimage_arch: armhf
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
